@@ -907,3 +907,12 @@ html.dark-theme .work-card p{color:#aaa;}
 /* V61：作品列表去掉大标题“作品”和浏览提示，内容整体上移 */
 .collection-intro .eyebrow{margin-bottom:0;}
 .collection-intro{padding-bottom:20px;}
+
+/* 首页半透明底图：用最新作品图铺底，不影响轮播/文字等其它部分 */
+body.home::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:var(--home-bg,none);background-size:cover;background-position:center;
+  opacity:.12;
+}
+body.home>*{position:relative;z-index:1}
+html.dark-theme body.home::before{opacity:.08}

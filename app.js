@@ -4,14 +4,15 @@ async function load(){
   const cachedWorks=window.XIANGPAN_CACHE?.read('homeWorks');
   const cachedLatest=window.XIANGPAN_CACHE?.read('latestWork');
   if(cachedSite) applyHomeSite(cachedSite);
-  if(Array.isArray(cachedWorks)) applySlides(cachedWorks);
+  if(Array.isArray(cachedWorks)){applySlides(cachedWorks);applyBg(cachedWorks);}
   else if(cachedLatest?.main_image) applySlides([cachedLatest]);
   try{
-    const [s,r]=await Promise.all([apiFetch('api/site').then(x=>x.json()),apiFetch('api/home/random').then(x=>x.json())]);
+    const [s,r]=await Promise.all([apiFetch('api/site').then(x=>x.json()),apiFetch('api/works?page=1&size=5').then(x=>x.json())]);
     window.XIANGPAN_CACHE?.write('site',s);
-    window.XIANGPAN_CACHE?.write('homeWorks',r);
+    window.XIANGPAN_CACHE?.write('homeWorks',Array.isArray(r?.items)?r.items:[]);
     applyHomeSite(s);
-    applySlides(r);
+    applySlides(Array.isArray(r?.items)?r.items:[]);
+    applyBg(Array.isArray(r?.items)?r.items:[]);
     // 最后一件作品单独缓存，供首页网络不可用时快速恢复基础作品信息。
     try{
       const lr=await apiFetch('api/home/latest');
@@ -20,6 +21,11 @@ async function load(){
   }catch(e){
     // 已有缓存时保持缓存内容；无缓存则显示空白。
   }
+}
+function applyBg(works){
+  const latest=(works||[]).find(x=>(x.main_image||'').trim());
+  if(!latest)return;
+  document.documentElement.style.setProperty('--home-bg','url("'+resolveAssetUrl(latest.main_image)+'")');
 }
 function applyHomeSite(s){
   const artist=(s?.artist_name||'').trim();
@@ -40,7 +46,7 @@ function applySlides(items){
   if(hero) hero.hidden=!slides.length;
   render();
   if(timer) clearInterval(timer);
-  if(slides.length) timer=setInterval(next,4500);
+  if(slides.length) timer=setInterval(next,60000);
 }
 function render(){slidesEl.innerHTML=slides.map((x,i)=>`<a class=\"hero-slide ${i===idx?'active':''}\" href=\"detail.html?id=${x.id}\"><img src=\"${resolveAssetUrl(x.main_image)}\" alt=\"${x.name||''}\"></a>`).join('');caption.textContent=slides[idx]?.name||''}
 function next(){if(!slides.length)return;idx=(idx+1)%slides.length;render()}
