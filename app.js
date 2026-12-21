@@ -46,7 +46,7 @@ function applySlides(items){
   if(hero) hero.hidden=!slides.length;
   render();
   if(timer) clearInterval(timer);
-  if(slides.length) timer=setInterval(next,60000);
+  if(slides.length) timer=setInterval(next,3000);
 }
 function render(){slidesEl.innerHTML=slides.map((x,i)=>`<a class=\"hero-slide ${i===idx?'active':''}\" href=\"detail.html?id=${x.id}\"><img src=\"${resolveAssetUrl(x.main_image)}\" alt=\"${x.name||''}\"></a>`).join('');caption.textContent=slides[idx]?.name||''}
 function next(){if(!slides.length)return;idx=(idx+1)%slides.length;render()}
